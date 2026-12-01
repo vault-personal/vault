@@ -1,6 +1,6 @@
-const CACHE = 'vault-shell-v14';
+const CACHE = 'vault-shell-v14-fichas';
 const shell = ['./', './index.html', './vault-v14.css', './app-v14.js', './ledger-v14.js', './protection-v14.js', './manifest.webmanifest',
-  './vault-180.png', './vault-192.png', './vault-512.png'];
+  './vault-192.png', './vault-fichas-180.png', './vault-fichas-192.png', './vault-fichas-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
