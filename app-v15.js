@@ -11,6 +11,7 @@ const icons = {
   face: '<path d="M8 2H5a3 3 0 0 0-3 3v3m14-6h3a3 3 0 0 1 3 3v3M2 16v3a3 3 0 0 0 3 3h3m8 0h3a3 3 0 0 0 3-3v-3M8 8v2m8-2v2m-4-2v5q0 2-1.5 2M8 16q4 4 8 0"/>',
   eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
   hide: '<path d="m3 3 18 18M10 6a10 10 0 0 1 2 0c6 0 10 6 10 6a17 17 0 0 1-4 4M6 7a17 17 0 0 0-4 5s4 6 10 6a10 10 0 0 0 3 0"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3 2 3 1 4 4 1 2 3 3-2 4-2v-4l2-3-3-3-3-1-1-3z"/>',
   down: '<path d="M17 7 7 17m0-7v7h7"/>', up: '<path d="m7 17 10-10m-7 0h7v7"/>',
   loan: '<circle cx="8" cy="6" r="3"/><path d="M3 17h5l3-4h4l2-3h3l1 2-5 6-7 2-3-1H3z"/>',
@@ -106,7 +107,8 @@ const currenciesHTML = () => '<div class="segmented" aria-label="Moneda">' + cur
 const header = (back = '') => '<header class="header">' + (back
   ? button('back', 'Volver a ' + back, icon('left') + h(back), 'back')
   : '<div class="brand">' + mark + '<span>VAULT</span></div>') + '<div class="header-tools">' +
-  button('visibility', state.visible ? 'Ocultar importes' : 'Mostrar importes', icon(state.visible ? 'hide' : 'eye'), 'icon-button')
+  button('refresh', 'Recargar Vault', icon('refresh'), 'icon-button')
+  + button('visibility', state.visible ? 'Ocultar importes' : 'Mostrar importes', icon(state.visible ? 'hide' : 'eye'), 'icon-button')
   + (state.tab === 'home' ? button('settings', 'Ajustes', icon('settings'), 'icon-button') : '') + '</div></header>';
 const nav = () => '<nav class="nav" aria-label="Pestañas">' + tabs.map(([id, label, image]) =>
   '<button type="button" data-action="tab" data-value="' + id + '"' + (id === state.tab ? ' aria-current="page"' : '') + '>'
@@ -846,6 +848,35 @@ function go(tab) {
   state.query = '';
   render(false);
 }
+async function refreshVault(target) {
+  if (target.disabled || !window.confirm('¿Querés recargar Vault? Los datos guardados se conservan.')) return;
+  target.disabled = true;
+  let timer;
+  let onControllerChange;
+  const serviceWorker = navigator.serviceWorker;
+  const update = async () => {
+    const registration = await serviceWorker?.getRegistration();
+    if (!registration) return;
+    const controller = serviceWorker.controller;
+    await registration.update();
+    if (!timer || (!registration.installing && !registration.waiting) ||
+        !controller || serviceWorker.controller !== controller) return;
+    await new Promise(resolve => {
+      onControllerChange = resolve;
+      serviceWorker.addEventListener('controllerchange', onControllerChange, { once: true });
+    });
+  };
+  try {
+    await Promise.race([update(), new Promise(resolve => { timer = setTimeout(resolve, 4000); })]);
+  } catch {
+    // The current version can still reload offline.
+  } finally {
+    clearTimeout(timer);
+    timer = undefined;
+    if (onControllerChange) serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    location.reload();
+  }
+}
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
@@ -854,6 +885,7 @@ document.addEventListener('click', event => {
     case 'tab': go(value); return;
     case 'all-history':
       state.historyScope = 'all'; state.historyType = ''; state.historyPeriod = 'all'; go('history'); return;
+    case 'refresh': void refreshVault(target); return;
     case 'visibility': state.visible = !state.visible; break;
     case 'currency': state.currency = value; break;
     case 'history-scope': state.historyScope = value; state.historyType = ''; break;

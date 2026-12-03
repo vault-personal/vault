@@ -1,4 +1,4 @@
-const CACHE = 'vault-shell-v15-billetes';
+const CACHE = 'vault-shell-v15-refresh';
 const shell = ['./', './index.html', './vault-v15.css', './app-v15.js', './ledger-v15.js', './protection-v15.js', './manifest.webmanifest',
   './vault-192.png', './vault-fichas-180.png', './vault-fichas-192.png', './vault-fichas-512.png'];
 self.addEventListener('install', event => {
