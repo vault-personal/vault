@@ -145,7 +145,9 @@ function home() {
     : '<p class="muted cash-location">' + h(locationLabels.safe) + '</p>';
   return header() + '<div class="section-head"><span class="eyebrow">PATRIMONIO PERSONAL</span>' + currenciesHTML()
     + '</div><section class="capital">' + balance('h1', totals.cash, state.currency, 2) + caption('Ahorros disponibles')
-    + locations + '<div class="home-debt"><span>Deudores</span>' + balance('strong', -totals.pending) + '</div></section>'
+    + locations
+    + (denominations[state.currency] ? button('banknotes', 'Billetes', 'Billetes', 'banknote-button') : '')
+    + '<div class="home-debt"><span>Deudores</span>' + balance('strong', -totals.pending) + '</div></section>'
     + '<section class="quick" aria-label="Registrar movimiento">' + ['deposit','withdrawal','payment'].map(type => {
       const kind = kinds[type];
       return '<button type="button" data-action="move" data-value="' + type + '">' + icon(kind.icon, kind.color) + h(kind.label) + '</button>';

@@ -1,8 +1,8 @@
-const CACHE = 'vault-shell-v15-fichas';
+const CACHE = 'vault-shell-v15-billetes';
 const shell = ['./', './index.html', './vault-v15.css', './app-v15.js', './ledger-v15.js', './protection-v15.js', './manifest.webmanifest',
   './vault-192.png', './vault-fichas-180.png', './vault-fichas-192.png', './vault-fichas-512.png'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('vault-shell-') && key !== CACHE)
