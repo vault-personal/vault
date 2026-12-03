@@ -849,8 +849,8 @@ function go(tab) {
   render(false);
 }
 async function refreshVault(target) {
-  if (target.disabled || !window.confirm('¿Querés recargar Vault? Los datos guardados se conservan.')) return;
-  target.disabled = true;
+  if (target && (target.disabled || !window.confirm('¿Querés recargar Vault? Los datos guardados se conservan.'))) return;
+  if (target) target.disabled = true;
   let timer;
   let onControllerChange;
   const serviceWorker = navigator.serviceWorker;
@@ -989,6 +989,11 @@ window.addEventListener('storage', event => {
   render();
 });
 render(false);
+window.startDailyRefresh({
+  key: 'vault-last-refresh-day',
+  canReload: () => !modal.open && !securityBusy && !problem,
+  reload: () => refreshVault()
+});
 if (location.protocol === 'file:') {
   toast('Usá el servidor local para probar la PWA.');
 } else if ('serviceWorker' in navigator) {
