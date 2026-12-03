@@ -229,15 +229,14 @@ dialog > * + *, form > * + * { margin-top: 11px; }
 .locked-brand span { color: var(--ink); font-size: clamp(2rem, 8vw, 2.55rem); font-weight: 750; letter-spacing: .24em; padding-left: .24em; }
 .locked-brand small, .locked-footer { color: var(--muted); font-size: .73rem; letter-spacing: .16em; }
 .locked-content { align-self: center; display: grid; justify-items: center; gap: 13px; }
-.locked-face { width: 62px; height: 62px; color: var(--accent); margin-bottom: 14px; }
-.locked-face path { stroke-width: 1.1; }
+.vault-lock-icon { width: clamp(112px, 38vw, 164px); height: auto; border-radius: 24%; margin-bottom: 4px; }
 .locked-content h1 { font-size: clamp(1.6rem, 7vw, 2rem); }
 .locked-content .muted { font-size: .95rem; }
 .locked-button { min-height: 51px; border-radius: 13px; margin-top: 14px; }
 .locked-content .form-error { width: 100%; }
 @media (max-height: 520px) {
   .locked { padding-top: 12px; gap: 18px; }
-  .locked-face { width: 46px; height: 46px; margin-bottom: 3px; }
+  .vault-lock-icon { width: 84px; margin-bottom: 3px; }
 }
 .banknote-button {
   justify-self: start; min-height: 38px; padding: 6px 12px; border-radius: 8px;
@@ -267,3 +266,8 @@ dialog > * + *, form > * + * { margin-top: 11px; }
   border-radius: 9px; color: var(--red); font-size: .94rem; font-weight: 650;
 }
 .danger:disabled { opacity: .65; }
+
+
+.backup-reminder { padding: 12px; border: 1px solid var(--brand); border-radius: 12px; }
+.backup-reminder .muted { margin-block: 6px 10px; }
+.backup-reminder > div { display: flex; flex-wrap: wrap; gap: 8px; }

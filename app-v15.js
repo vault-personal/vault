@@ -328,7 +328,7 @@ function lockedScreen() {
   const label = /iPhone/.test(navigator.userAgent ?? '') ? 'Desbloquear con Face ID' : 'Desbloquear';
   return '<section class="locked" aria-labelledby="vault-lock-title">'
     + '<div class="locked-brand"><span>VAULT</span><small>PATRIMONIO PERSONAL</small></div>'
-    + '<div class="locked-content">' + icon('face', 'locked-face')
+    + '<div class="locked-content"><img class="vault-lock-icon" src="./vault-caja-verde-192.png" alt="" width="192" height="192">'
     + '<h1 id="vault-lock-title">Vault bloqueada</h1>'
     + caption('Verificá tu identidad para continuar.')
     + button('unlock', label, '', 'primary locked-button')
@@ -353,6 +353,7 @@ function render(keepScroll = true) {
   const scroll = keepScroll ? main?.scrollTop ?? 0 : 0;
   const locked = isLocked();
   app.innerHTML = '<main id="screen"' + (locked ? ' class="lock-screen"' : '') + '>' + body() + '</main>' + (locked ? '' : nav());
+  renderBackupReminder();
   app.querySelector('main').scrollTop = scroll;
 }
 const formField = (label, html) => '<label class="field"><span>' + label + '</span>' + html + '</label>';
@@ -694,6 +695,26 @@ function validateBackup(payload) {
   }
   return readPayload(payload);
 }
+const vaultBackupReminderKey = 'vault-backup-reminder';
+const vaultBackupReminderInterval = 4 * 24 * 60 * 60 * 1000;
+
+function renderBackupReminder() {
+  const screen = app.querySelector('#screen');
+  if (!screen || isLocked() || problem || !hasVaultData({ records, banknotes }) || screen.querySelector('#vaultBackupReminder')) return;
+  let last = 0;
+  try { last = Number(localStorage.getItem(vaultBackupReminderKey)) || 0; } catch {}
+  if (Date.now() - last < vaultBackupReminderInterval) return;
+  screen.insertAdjacentHTML('afterbegin', '<section id="vaultBackupReminder" class="backup-reminder">'
+    + '<strong>Copia de seguridad</strong>' + caption('Prepará una copia cifrada para guardar en iCloud Drive.')
+    + '<div>' + button('backup-export', 'Preparar copia', '', 'secondary')
+    + button('dismiss-backup-reminder', 'Ahora no', '', 'secondary') + '</div></section>');
+}
+
+function dismissBackupReminder() {
+  try { localStorage.setItem(vaultBackupReminderKey, String(Date.now())); } catch {}
+  app.querySelector('#vaultBackupReminder')?.remove();
+}
+
 function openBackup() {
   releaseBackupURL();
   openModal('Copia de seguridad', caption('Guardá un archivo cifrado con tus movimientos y recuentos de billetes.')
@@ -736,7 +757,7 @@ async function handleBackup(event) {
       releaseBackupURL();
       backupURL = URL.createObjectURL(new Blob([backup], { type: 'application/octet-stream' }));
       openModal('Copia lista', caption('Guardá el archivo y conservá la contraseña en un lugar seguro.')
-        + '<a class="primary" href="' + h(backupURL) + '" download="Vault-' + day() + '.vault">Descargar copia</a>'
+        + '<a class="primary" data-action="dismiss-backup-reminder" href="' + h(backupURL) + '" download="Vault-' + day() + '.vault">Descargar copia</a>'
         + button('backup', 'Volver a Copia de seguridad', '', 'secondary'));
     } else {
       const file = data.get('backup');
@@ -848,9 +869,10 @@ function go(tab) {
   state.query = '';
   render(false);
 }
-async function refreshVault(target) {
-  if (target && (target.disabled || !window.confirm('¿Querés recargar Vault? Los datos guardados se conservan.'))) return;
-  if (target) target.disabled = true;
+let vaultRefreshing = false;
+async function refreshVault() {
+  if (vaultRefreshing) return;
+  vaultRefreshing = true;
   let timer;
   let onControllerChange;
   const serviceWorker = navigator.serviceWorker;
@@ -874,7 +896,9 @@ async function refreshVault(target) {
     clearTimeout(timer);
     timer = undefined;
     if (onControllerChange) serviceWorker.removeEventListener('controllerchange', onControllerChange);
-    location.reload();
+    const url = new URL('./', location.href);
+    url.searchParams.set('recarga', Date.now());
+    location.replace(url.href);
   }
 }
 document.addEventListener('click', event => {
@@ -885,7 +909,12 @@ document.addEventListener('click', event => {
     case 'tab': go(value); return;
     case 'all-history':
       state.historyScope = 'all'; state.historyType = ''; state.historyPeriod = 'all'; go('history'); return;
-    case 'refresh': void refreshVault(target); return;
+    case 'refresh':
+      openModal('¿Recargar Vault?', caption('Tus datos guardados se conservan.')
+        + button('confirm-refresh', 'Recargar', '', 'primary')
+        + button('close', 'Ahora no', '', 'secondary'));
+      return;
+    case 'confirm-refresh': target.disabled = true; void refreshVault(); return;
     case 'visibility': state.visible = !state.visible; break;
     case 'currency': state.currency = value; break;
     case 'history-scope': state.historyScope = value; state.historyType = ''; break;
@@ -913,6 +942,7 @@ document.addEventListener('click', event => {
     case 'delete-custody': openCustodyCorrection(true); return;
     case 'locations': openLocations(); return;
     case 'banknotes': openBanknotes(); return;
+    case 'dismiss-backup-reminder': dismissBackupReminder(); return;
     case 'backup': openBackup(); return;
     case 'backup-export': openBackupForm('export'); return;
     case 'backup-import': openBackupForm('import'); return;
@@ -967,6 +997,7 @@ function checkBackgroundLock() {
 }
 document.addEventListener('visibilitychange', () => {
   if (securityBusy) return;
+  if (!document.hidden) renderBackupReminder();
   if (store?.mode === 'protected') {
     if (document.visibilityState === 'hidden' && accessKey && hiddenAt === null) hiddenAt = Date.now();
     checkBackgroundLock();
@@ -989,7 +1020,7 @@ window.addEventListener('storage', event => {
   render();
 });
 render(false);
-window.startDailyRefresh({
+window.startDailyRefresh?.({
   key: 'vault-last-refresh-day',
   canReload: () => !modal.open && !securityBusy && !problem,
   reload: () => refreshVault()

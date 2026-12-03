@@ -1,5 +1,5 @@
-const CACHE = 'vault-shell-v15-caja-verde';
-const shell = ['./', './index.html', './vault-v15.css', './app-v15.js', './daily-refresh.js', './ledger-v15.js', './protection-v15.js', './manifest.webmanifest?v=17',
+const CACHE = 'vault-shell-v15-recordatorio-copia';
+const shell = ['./', './index.html', './vault-v15.css?v=18', './app-v15.js?v=18', './daily-refresh.js', './ledger-v15.js', './protection-v15.js', './manifest.webmanifest?v=17',
   './vault-192.png', './vault-caja-verde-180.png', './vault-caja-verde-192.png', './vault-caja-verde-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -11,7 +11,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request, { cache: 'no-cache' });
+        if (response.ok) return response;
+      } catch {}
+      return await caches.match('./index.html') || Response.error();
+    })());
     return;
   }
   event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request)));
