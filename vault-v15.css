@@ -212,12 +212,10 @@ dialog > * + *, form > * + * { margin-top: 11px; }
   gap: 26px;
   text-align: center;
 }
-.locked-brand { display: grid; gap: 8px; }
-.locked-brand span { color: var(--ink); font-size: clamp(2rem, 8vw, 2.55rem); font-weight: 750; letter-spacing: .24em; padding-left: .24em; }
 .locked-brand small, .locked-footer { color: var(--muted); font-size: .73rem; letter-spacing: .16em; }
 .locked-content { align-self: start; display: grid; justify-items: center; gap: 13px; }
 .vault-lock-icon { justify-self: center; width: clamp(140px, 47.5vw, 205px); height: auto; }
-.locked-content h1 { font-size: clamp(1.6rem, 7vw, 2rem); }
+.locked-content h1 { font-size: clamp(1.4rem, 6vw, 1.75rem); text-align: center; }
 .locked-content .muted { font-size: .95rem; }
 .locked-button { min-height: 51px; border-radius: 13px; margin-top: 14px; }
 .locked-content .form-error { width: 100%; }

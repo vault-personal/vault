@@ -327,10 +327,10 @@ function trend() {
 function lockedScreen() {
   const label = /iPhone/.test(navigator.userAgent ?? '') ? 'Desbloquear con Face ID' : 'Desbloquear';
   return '<section class="locked" aria-labelledby="vault-lock-title">'
-    + '<div class="locked-brand"><span>VAULT</span><small>PATRIMONIO PERSONAL</small></div>'
+    + '<div class="locked-brand"><small>PATRIMONIO PERSONAL</small></div>'
     + '<img class="vault-lock-icon" src="./vault-caja-marca.png" alt="" width="205" height="205">'
     + '<div class="locked-content">'
-    + '<h1 id="vault-lock-title">Vault bloqueada</h1>'
+    + '<h1 id="vault-lock-title">Bloqueado</h1>'
     + caption('Verificá tu identidad para continuar.')
     + button('unlock', label, '', 'primary locked-button')
     + '<p id="security-error" class="form-error" role="alert" hidden></p></div>'
