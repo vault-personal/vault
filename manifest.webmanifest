@@ -10,13 +10,13 @@
   "theme_color": "#eadecb",
   "icons": [
     {
-      "src": "./vault-caja-izquierda-192.png?v=21",
+      "src": "./vault-caja-izquierda-192.png?v=22",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./vault-caja-izquierda-512.png?v=21",
+      "src": "./vault-caja-izquierda-512.png?v=22",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
