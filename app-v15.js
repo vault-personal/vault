@@ -21,7 +21,7 @@ const icons = {
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/>',
 };
 const icon = (name, extra = '') => '<svg class="icon ' + extra + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] ?? icons.right) + '</svg>';
-const mark = '<img class="mark" src="./vault-caja-marca.png" alt="" width="40" height="40">';
+const mark = '<img class="mark" src="./vault-caja-marca.png?v=21" alt="" width="40" height="40">';
 const h = value => String(value ?? '').replace(/[&<>"']/g, item => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[item]);
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -328,7 +328,7 @@ function lockedScreen() {
   const label = /iPhone/.test(navigator.userAgent ?? '') ? 'Desbloquear con Face ID' : 'Desbloquear';
   return '<section class="locked" aria-labelledby="vault-lock-title">'
     + '<div class="locked-brand"><small>PATRIMONIO PERSONAL</small></div>'
-    + '<img class="vault-lock-icon" src="./vault-caja-marca.png" alt="" width="205" height="205">'
+    + '<img class="vault-lock-icon" src="./vault-caja-marca.png?v=21" alt="" width="205" height="205">'
     + '<div class="locked-content">'
     + '<h1 id="vault-lock-title">Bloqueado</h1>'
     + caption('Verificá tu identidad para continuar.')

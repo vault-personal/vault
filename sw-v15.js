@@ -1,6 +1,6 @@
-const CACHE = 'vault-shell-v15-bloqueado';
-const shell = ['./', './index.html', './vault-v15.css?v=20', './app-v15.js?v=20', './daily-refresh.js', './ledger-v15.js', './protection-v15.js', './manifest.webmanifest?v=19',
-  './vault-caja-marca.png', './vault-caja-izquierda-180.png', './vault-caja-izquierda-192.png', './vault-caja-izquierda-512.png'];
+const CACHE = 'vault-shell-v15-crema-21';
+const shell = ['./', './index.html', './vault-v15.css?v=21', './app-v15.js?v=21', './daily-refresh.js', './ledger-v15.js', './protection-v15.js', './manifest.webmanifest?v=21',
+  './vault-caja-marca.png?v=21', './vault-caja-izquierda-180.png?v=21', './vault-caja-izquierda-192.png?v=21', './vault-caja-izquierda-512.png?v=21'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

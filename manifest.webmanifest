@@ -6,17 +6,17 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f0f0ee",
-  "theme_color": "#f0f0ee",
+  "background_color": "#eadecb",
+  "theme_color": "#eadecb",
   "icons": [
     {
-      "src": "./vault-caja-izquierda-192.png",
+      "src": "./vault-caja-izquierda-192.png?v=21",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./vault-caja-izquierda-512.png",
+      "src": "./vault-caja-izquierda-512.png?v=21",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
