@@ -21,7 +21,7 @@ const icons = {
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/>',
 };
 const icon = (name, extra = '') => '<svg class="icon ' + extra + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] ?? icons.right) + '</svg>';
-const mark = '<img class="mark" src="./vault-caja-marca.png?v=22" alt="" width="40" height="40">';
+const mark = '<img class="mark" src="./vault-caja-marca.png?v=23" alt="" width="40" height="40">';
 const h = value => String(value ?? '').replace(/[&<>"']/g, item => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[item]);
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -106,8 +106,8 @@ const currenciesHTML = () => '<div class="segmented" aria-label="Moneda">' + cur
   selected('currency', currency, currency, state.currency === currency)).join('') + '</div>';
 const header = (back = '') => '<header class="header">' + (back
   ? button('back', 'Volver a ' + back, icon('left') + h(back), 'back')
-  : '<div class="brand">' + mark + '<span>VAULT</span></div>') + '<div class="header-tools">' +
-  button('refresh', 'Recargar Vault', icon('refresh'), 'icon-button')
+  : '<div class="brand">' + mark + '<span class="savittal-lockup"><strong class="savittal-wordmark" aria-label="SAVITTAL"><span>SAVI</span><span class="savittal-tt"><span>T</span><span>T</span></span><span>AL</span></strong><small class="savittal-subtitle" aria-label="PRIVATE SAVINGS"><span>P</span><span>R</span><span>I</span><span>V</span><span>A</span><span>T</span><span>E</span><span>&nbsp;</span><span>S</span><span>A</span><span>V</span><span>I</span><span>N</span><span>G</span><span>S</span></small></span></div>') + '<div class="header-tools">' +
+  button('refresh', 'Recargar SAVITTAL', icon('refresh'), 'icon-button')
   + button('visibility', state.visible ? 'Ocultar importes' : 'Mostrar importes', icon(state.visible ? 'hide' : 'eye'), 'icon-button')
   + (state.tab === 'home' ? button('settings', 'Ajustes', icon('settings'), 'icon-button') : '') + '</div></header>';
 const nav = () => '<nav class="nav" aria-label="Pestañas">' + tabs.map(([id, label, image]) =>
@@ -328,7 +328,7 @@ function lockedScreen() {
   const label = /iPhone/.test(navigator.userAgent ?? '') ? 'Desbloquear con Face ID' : 'Desbloquear';
   return '<section class="locked" aria-labelledby="vault-lock-title">'
     + '<div class="locked-brand"><small>PATRIMONIO PERSONAL</small></div>'
-    + '<img class="vault-lock-icon" src="./vault-caja-marca.png?v=22" alt="" width="205" height="205">'
+    + '<img class="vault-lock-icon" src="./vault-caja-marca.png?v=23" alt="" width="205" height="205">'
     + '<div class="locked-content">'
     + '<h1 id="vault-lock-title">Bloqueado</h1>'
     + caption('Verificá tu identidad para continuar.')
@@ -338,7 +338,7 @@ function lockedScreen() {
 }
 function body() {
   if (isLocked()) return lockedScreen();
-  if (problem) return header() + '<h1>Vault</h1>' + caption(problem);
+  if (problem) return header() + '<h1>SAVITTAL</h1>' + caption(problem);
   const record = records.find(item => item.id === state.recordId);
   if (record) return recordPage(record);
   switch (state.tab) {
@@ -502,10 +502,10 @@ async function changePayload(update) {
     let payload;
     let updatedStore;
     if (latest.mode === 'protected') {
-      if (!sessionKey || accessKey !== sessionKey) throw new Error('Desbloqueá Vault para guardar.');
+      if (!sessionKey || accessKey !== sessionKey) throw new Error('Desbloqueá SAVITTAL para guardar.');
       payload = update(readPayload(await unseal(latest, sessionKey)));
       updatedStore = await seal(payload, sessionKey, latest.config);
-      if (accessKey !== sessionKey) throw new Error('Vault se bloqueó antes de guardar.');
+      if (accessKey !== sessionKey) throw new Error('SAVITTAL se bloqueó antes de guardar.');
     } else {
       payload = update(readPayload(latest));
       updatedStore = { mode: 'plain', ...payload };
@@ -675,7 +675,7 @@ function hasVaultData(payload) {
 }
 function validateBackup(payload) {
   if (!payload || !Array.isArray(payload.records) || !payload.banknotes || typeof payload.banknotes !== 'object'
-      || Array.isArray(payload.banknotes)) throw new Error('La copia no contiene datos válidos de Vault.');
+      || Array.isArray(payload.banknotes)) throw new Error('La copia no contiene datos válidos de SAVITTAL.');
   const ids = new Set();
   for (const record of payload.records) {
     if (!record || typeof record.id !== 'string' || !record.id || ids.has(record.id)
@@ -731,7 +731,7 @@ function openBackupForm(mode) {
     + (exporting ? 'new-password" minlength="12"' : 'off"'));
   openModal(exporting ? 'Exportar copia' : 'Restaurar copia', '<form id="backup-form" data-mode="' + mode + '">'
     + (exporting ? caption('Elegí una contraseña de al menos 12 caracteres. La vas a necesitar para restaurar la copia.')
-      : formField('Archivo de Vault', input('backup', 'file', 'required accept=".vault,application/octet-stream"')))
+      : formField('Archivo de SAVITTAL', input('backup', 'file', 'required accept=".vault,application/octet-stream"')))
     + formField('Contraseña de la copia', password)
     + (exporting ? formField('Repetí la contraseña', input('repeat', 'password', 'required maxlength="256" autocomplete="new-password"')) : '')
     + confirmation + '<p class="form-error" role="alert" hidden></p>'
@@ -751,18 +751,18 @@ async function handleBackup(event) {
       if (password !== data.get('repeat')) throw new Error('Las contraseñas deben coincidir.');
       const sessionKey = accessKey;
       const latest = readStore();
-      if (latest.mode === 'protected' && !sessionKey) throw new Error('Desbloqueá Vault para preparar la copia.');
+      if (latest.mode === 'protected' && !sessionKey) throw new Error('Desbloqueá SAVITTAL para preparar la copia.');
       const payload = readPayload(latest.mode === 'protected' ? await unseal(latest, sessionKey) : latest);
       const backup = await exportBackup(payload, password);
       if (!form.isConnected || isLocked() || (latest.mode === 'protected' && accessKey !== sessionKey)) return;
       releaseBackupURL();
       backupURL = URL.createObjectURL(new Blob([backup], { type: 'application/octet-stream' }));
       openModal('Copia lista', caption('Guardá el archivo y conservá la contraseña en un lugar seguro.')
-        + '<a class="primary" data-action="dismiss-backup-reminder" href="' + h(backupURL) + '" download="Vault-' + day() + '.vault">Descargar copia</a>'
+        + '<a class="primary" data-action="dismiss-backup-reminder" href="' + h(backupURL) + '" download="SAVITTAL-' + day() + '.vault">Descargar copia</a>'
         + button('backup', 'Volver a Copia de seguridad', '', 'secondary'));
     } else {
       const file = data.get('backup');
-      if (!file?.size) throw new Error('Elegí el archivo de Vault.');
+      if (!file?.size) throw new Error('Elegí el archivo de SAVITTAL.');
       if (file.size > maxBackupBytes) throw new Error('La copia supera el tamaño admitido.');
       const imported = validateBackup(await importBackup(await file.text(), password));
       if (!form.isConnected || isLocked()) return;
@@ -788,9 +788,9 @@ async function handleBackup(event) {
 function openSettings() {
   openModal('Ajustes', caption('Los registros se guardan en este dispositivo.')
     + (store?.mode === 'protected'
-      ? caption('Bloqueo activo. Vault se bloquea después de 30 segundos fuera de la app.')
+      ? caption('Bloqueo activo. SAVITTAL se bloquea después de 30 segundos fuera de la app.')
         + button('lock-now', 'Bloquear ahora', '', 'primary')
-      : caption('Activá el bloqueo para cifrar tus registros y desbloquear Vault con la verificación del dispositivo.')
+      : caption('Activá el bloqueo para cifrar tus registros y desbloquear SAVITTAL con la verificación del dispositivo.')
         + button('setup-lock', 'Activar llave de acceso', '', 'primary'))
     + button('backup', 'Copia de seguridad', '', 'secondary')
     + '<p id="security-error" class="form-error" role="alert" hidden></p>', 'settings');
@@ -835,7 +835,7 @@ async function finishLock(target) {
     const nextKey = await requestKey(config);
     await serialize(async () => {
       const latest = readStore();
-      if (latest.mode !== 'plain') throw new Error('El bloqueo ya está activo. Volvé a abrir Vault.');
+      if (latest.mode !== 'plain') throw new Error('El bloqueo ya está activo. Volvé a abrir SAVITTAL.');
       const encrypted = await seal(readPayload(latest), nextKey, config);
       localStorage.setItem(key, JSON.stringify(encrypted));
       store = encrypted;
@@ -852,7 +852,7 @@ async function unlockVault(target) {
     const nextKey = await requestKey(config);
     const latest = readStore();
     if (latest.mode !== 'protected' || latest.config.credentialId !== config.credentialId) {
-      throw new Error('La llave de Vault cambió. Volvé a abrir la app.');
+      throw new Error('La llave de SAVITTAL cambió. Volvé a abrir la app.');
     }
     loadPayload(readPayload(await unseal(latest, nextKey)));
     store = latest;
@@ -911,7 +911,7 @@ document.addEventListener('click', event => {
     case 'all-history':
       state.historyScope = 'all'; state.historyType = ''; state.historyPeriod = 'all'; go('history'); return;
     case 'refresh':
-      openModal('¿Recargar Vault?', caption('Tus datos guardados se conservan.')
+      openModal('¿Recargar SAVITTAL?', caption('Tus datos guardados se conservan.')
         + button('confirm-refresh', 'Recargar', '', 'primary')
         + button('close', 'Ahora no', '', 'secondary'));
       return;

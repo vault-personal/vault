@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Vault",
-  "short_name": "Vault",
+  "name": "SAVITTAL",
+  "short_name": "SAVITTAL",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",
@@ -10,13 +10,13 @@
   "theme_color": "#eadecb",
   "icons": [
     {
-      "src": "./vault-caja-izquierda-192.png?v=22",
+      "src": "./vault-caja-izquierda-192.png?v=23",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./vault-caja-izquierda-512.png?v=22",
+      "src": "./vault-caja-izquierda-512.png?v=23",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

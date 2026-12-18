@@ -12,8 +12,8 @@ export async function createCredential() {
   const credential = await navigator.credentials.create({
     publicKey: {
       challenge: random(32),
-      rp: { name: 'Vault', id: location.hostname },
-      user: { id: random(32), name: 'vault-local', displayName: 'Vault' },
+      rp: { name: 'SAVITTAL', id: location.hostname },
+      user: { id: random(32), name: 'vault-local', displayName: 'SAVITTAL' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', userVerification: 'required' },
       attestation: 'none',
@@ -21,7 +21,7 @@ export async function createCredential() {
     },
   });
   if (!credential || credential.getClientExtensionResults().prf?.enabled === false) {
-    throw new Error('Esta llave de acceso no permite cifrar los registros de Vault.');
+    throw new Error('Esta llave de acceso no permite cifrar los registros de SAVITTAL.');
   }
   return { credentialId: encode(credential.rawId), salt: encode(salt) };
 }
@@ -36,7 +36,7 @@ export async function requestKey(config) {
   });
   const secret = assertion?.getClientExtensionResults().prf?.results?.first;
   if (!secret || secret.byteLength !== 32) {
-    throw new Error('Este dispositivo o proveedor de llaves no permite desbloquear Vault con cifrado.');
+    throw new Error('Este dispositivo o proveedor de llaves no permite desbloquear SAVITTAL con cifrado.');
   }
   return crypto.subtle.importKey('raw', secret, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
@@ -90,7 +90,7 @@ export async function importBackup(text, password) {
     salt = decode(file.salt);
     if (salt.length !== 16 || decode(file.iv).length !== 12) throw new Error();
   } catch {
-    throw new Error('El archivo no es una copia de Vault compatible.');
+    throw new Error('El archivo no es una copia de SAVITTAL compatible.');
   }
   try {
     return await unseal(file, await backupKey(password, salt), backupContext);

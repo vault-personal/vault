@@ -143,7 +143,7 @@ export function summary(records, currency, person) {
   const items = ordered(records).filter(record => record.currency === currency && kinds[record.type].custody
     && personKey(record.person) === personKey(person));
   const total = ledger(records, currency).holders.get(personKey(person))?.balance ?? 0;
-  return ['Vault · Resumen de custodia', 'Titular: ' + person, 'Moneda: ' + currency,
+  return ['SAVITTAL · Resumen de custodia', 'Titular: ' + person, 'Moneda: ' + currency,
     'Al ' + dateLabel(day(), true), '',
     ...items.map(record => dateLabel(record.date) + ' · ' + kinds[record.type].label + ': '
       + (record.type === 'custodyIn' ? '+ ' : '− ') + money(record.amount, currency)),
