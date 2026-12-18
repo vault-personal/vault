@@ -8,8 +8,8 @@
   --accent: #2c5380;
   --brand: #203b5c;
   --sand: #8b653d;
-  --green: #356345;
-  --red: #a54146;
+  --green: #107128;
+  --red: #b61929;
   --teal: #32647d;
   font: 16px/1.36 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #f5eee2;
@@ -281,6 +281,7 @@ dialog > * + *, form > * + * { margin-top: 11px; }
   font-size: clamp(1.08rem, 5.3vw, 1.7rem);
   overflow-wrap: anywhere;
 }
+.capital > h1.green { color: var(--green); }
 .capital > h1.red { color: var(--red); }
 .capital > h1 + .muted {
   grid-column: 1;
